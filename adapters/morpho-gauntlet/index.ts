@@ -151,6 +151,11 @@ export default defineAdapter({
       );
     }
 
+    // Gauntlet parked the vault in Morpho's idle WBTC market in Nov 2026, so
+    // the share price can sit unchanged for the whole window. Two identical
+    // on-chain reads are a real 0%, not a misread field.
+    const flatSharePrice = growth.sharePriceThen === growth.sharePriceNow;
+
     const apiNetApy = morphoData?.vaultByAddress?.state?.netApy;
     const apiGrossApy = morphoData?.vaultByAddress?.state?.apy;
 
@@ -177,6 +182,7 @@ export default defineAdapter({
           curator: "Gauntlet",
           yieldMechanism: "lending-vault",
           rateSource: "onchain-30d-share-price-apy",
+          ...(flatSharePrice && { allowZeroRate: true }),
         },
       },
     ];
